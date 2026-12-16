@@ -818,6 +818,7 @@ export function useComposerStash(input: {
         clearComposer();
       }
       pulseStashBadge();
+      window.dispatchEvent(new Event("t3code:prompt-stashed"));
 
       // Images are re-encoded for the stash rather than stored verbatim: the
       // composer allows up to 10MB per image, but localStorage gives the whole

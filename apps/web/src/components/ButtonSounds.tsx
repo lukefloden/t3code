@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import useSound from "use-sound";
 
+import promptStash from "../assets/sounds/prompt-stash.wav";
 import messageSend from "../assets/sounds/message-send.wav";
 import buttonTap from "../assets/sounds/button-tap.wav";
 import buttonCreate from "../assets/sounds/button-create.wav";
@@ -13,6 +14,7 @@ export function ButtonSounds() {
   const [enabled] = useButtonSoundsEnabled();
   const [volume] = useButtonSoundVolume();
   const options = { volume: volume / 100, interrupt: true, soundEnabled: enabled && volume > 0 };
+  const [stash] = useSound(promptStash, options);
   const [send] = useSound(messageSend, options);
   const [tap] = useSound(buttonTap, options);
   const [create] = useSound(buttonCreate, options);
@@ -41,6 +43,7 @@ export function ButtonSounds() {
   const onShortcut = useEffectEvent((event: Event) => {
     if (!enabled || !(event instanceof CustomEvent) || typeof event.detail !== "string") return;
     const command = event.detail;
+    if (command === "composer.stash") return;
     if (command.startsWith("chat.new")) play(create);
     else if (
       command.startsWith("commandPalette.") ||
@@ -58,6 +61,7 @@ export function ButtonSounds() {
       play(panel);
     else play(tap);
   });
+  const stashed = useEffectEvent(() => play(stash));
   const sent = useEffectEvent(() => play(send));
   const preview = useEffectEvent(() => play(tap));
 
@@ -65,15 +69,18 @@ export function ButtonSounds() {
   useEffect(() => {
     const handleClick = (event: MouseEvent) => onClick(event);
     const handleShortcut = (event: Event) => onShortcut(event);
+    const handleStashed = () => stashed();
     const handleSent = () => sent();
     const handlePreview = () => preview();
     document.addEventListener("click", handleClick, true);
     window.addEventListener("t3code:shortcut", handleShortcut);
+    window.addEventListener("t3code:prompt-stashed", handleStashed);
     window.addEventListener("t3code:message-sent", handleSent);
     window.addEventListener("t3code:preview-tap", handlePreview);
     return () => {
       document.removeEventListener("click", handleClick, true);
       window.removeEventListener("t3code:shortcut", handleShortcut);
+      window.removeEventListener("t3code:prompt-stashed", handleStashed);
       window.removeEventListener("t3code:message-sent", handleSent);
       window.removeEventListener("t3code:preview-tap", handlePreview);
     };
