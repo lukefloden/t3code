@@ -94,6 +94,9 @@ function Chat(props: {
     keybindings: [
       ...stopBindings,
       ctrl("f", "chat.find"),
+      ctrlAlt("b", "rightPanel.toggle"),
+      ctrl("d", "diff.toggle"),
+      ctrl("h", "composer.host", true),
       ctrl("m", "modelPicker.toggle", true),
       ctrl("x", "thread.stop", true),
       ctrl("u", "usage.cost"),
@@ -121,6 +124,7 @@ function Chat(props: {
           props.composerKeys.push(key);
           return true;
         },
+        openControl: () => {},
         isModelPickerOpen: () => false,
         toggleModelPicker: () => void props.toggles?.push("main"),
       } as Partial<ChatComposerHandle> as ChatComposerHandle,
@@ -128,6 +132,8 @@ function Chat(props: {
     branchToolbarRef: { current: null },
     closeThreadFind: () => void props.findCloses?.push("main"),
     commands: {
+      "rightPanel.toggle": () => {},
+      "diff.toggle": () => {},
       "chat.find": () => void props.finds?.push("main"),
       "thread.copyReference": () => void props.copied?.push("main"),
       "thread.stop": () => void props.stops?.push("main"),
@@ -142,6 +148,27 @@ function Chat(props: {
 
 // router: false because the chat shortcuts and the launcher stand-in never navigate.
 const options = { router: false } as const;
+
+it("announces panel, diff, model and host shortcuts once each without sounding typing or repeats", async () => {
+  await using _screen = await render(<Chat composerKeys={[]} />, options);
+  const heard: string[] = [];
+  const listen = (event: Event) => {
+    if (event instanceof CustomEvent) heard.push(event.detail);
+  };
+  window.addEventListener("t3code:shortcut", listen);
+  try {
+    await userEvent.keyboard("{Control>}{Alt>}b{/Alt}d{Shift>}mh{/Shift}{/Control}a");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "d", ctrlKey: true, repeat: true }));
+    expect(heard).toEqual([
+      "rightPanel.toggle",
+      "diff.toggle",
+      "modelPicker.toggle",
+      "composer.host",
+    ]);
+  } finally {
+    window.removeEventListener("t3code:shortcut", listen);
+  }
+});
 
 it("leaves the launcher's letters to the launcher, in either case", async () => {
   const composerKeys: string[] = [];

@@ -39,8 +39,20 @@ export function ButtonSounds() {
     if (!enabled || !(event instanceof CustomEvent) || typeof event.detail !== "string") return;
     const command = event.detail;
     if (command.startsWith("chat.new")) play(create);
-    else if (command.startsWith("commandPalette.")) play(palette);
-    else if (command === "command-center" || command.startsWith("rightPanel.")) play(panel);
+    else if (
+      command.startsWith("commandPalette.") ||
+      command === "modelPicker.toggle" ||
+      command === "composer.host"
+    )
+      play(palette);
+    else if (
+      command === "command-center" ||
+      command === "sidebar.toggle" ||
+      command === "diff.toggle" ||
+      command === "threadPanel.toggle" ||
+      command.startsWith("rightPanel.")
+    )
+      play(panel);
     else play(tap);
   });
   const preview = useEffectEvent(() => play(tap));

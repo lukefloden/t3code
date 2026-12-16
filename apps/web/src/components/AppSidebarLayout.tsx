@@ -65,7 +65,7 @@ import {
   useSidebarVisibility,
 } from "./ui/sidebar";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
+import { notifyShortcut, registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -368,11 +368,15 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       event.preventDefault();
       event.stopPropagation();
       toggleSidebar();
+      if (!event.repeat) notifyShortcut("sidebar.toggle");
     };
 
     window.addEventListener("keydown", onKeyDown, true);
     const unsubscribe = window.desktopBridge?.onMenuAction((action) => {
-      if (action === "sidebar.toggle") toggleSidebar();
+      if (action === "sidebar.toggle") {
+        toggleSidebar();
+        notifyShortcut(action);
+      }
     });
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);

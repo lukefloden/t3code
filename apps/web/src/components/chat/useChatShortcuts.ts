@@ -15,6 +15,7 @@ import {
 } from "../../lib/terminalCloseShortcut";
 import { getTerminalFocusOwner, type TerminalFocusOwner } from "../../lib/terminalFocus";
 import type { ComposerHandleRef } from "../../composerHandleContext";
+import { notifyShortcut } from "../../shortcuts/dispatcher";
 import { isRightPanelShortcutBlockedByContextMenu } from "../../shortcuts/rightPanelShortcuts";
 import type { BranchToolbarHandle } from "../BranchToolbar";
 import { isInsideComposerFloatingLayer } from "./composerEventScope";
@@ -237,6 +238,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       return;
     event.preventDefault();
     event.stopPropagation();
+    if (!event.repeat && handled !== false) notifyShortcut(command);
   });
   const handleEscape = useEffectEvent((event: KeyboardEvent) => {
     if (
@@ -263,6 +265,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     const run = input.commands["thread.stop"];
     const terminalFocusOwner = getTerminalFocusOwner(owner);
     if (!run || run({ event, terminalFocusOwner }) === false) return;
+    if (!event.repeat) notifyShortcut("thread.stop");
     popupOwners.delete(owner);
     event.preventDefault();
     event.stopPropagation();
@@ -284,7 +287,8 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     ) {
       run = composerShortcutCommands(input.composerRef, input.branchToolbarRef)[command];
     }
-    if (!run || run({ event, terminalFocusOwner: null }) === false) return;
+    if (!command || !run || run({ event, terminalFocusOwner: null }) === false) return;
+    if (!event.repeat) notifyShortcut(command);
     event.preventDefault();
     event.stopPropagation();
   });
