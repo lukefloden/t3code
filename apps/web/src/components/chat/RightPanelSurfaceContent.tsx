@@ -47,6 +47,11 @@ const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
 );
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
+const CommandCenterPanel = lazy(() =>
+  import("../command-center/CommandCenterPanel").then((module) => ({
+    default: module.CommandCenterPanel,
+  })),
+);
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 const IssueDetailPanel = lazy(() => trackRequiredChunkLoad(loadIssueDetailPanel));
 const ThreadPullRequestsPanel = lazy(() => trackRequiredChunkLoad(loadThreadPullRequestsPanel));
@@ -111,6 +116,12 @@ export function RightPanelSurfaceContent(props: {
   const gt = useGT();
   if (surface === null) return null;
   switch (surface.kind) {
+    case "command-center":
+      return (
+        <Suspense fallback={null}>
+          <CommandCenterPanel threadRef={threadRef} />
+        </Suspense>
+      );
     case "preview":
       return (
         <Suspense fallback={null}>

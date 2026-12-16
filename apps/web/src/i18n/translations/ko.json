@@ -22276,5 +22276,11 @@
   "6ee613aab27da6f0": "Loading command center…",
   "00c5a23e88492294": "Command Center",
   "1d11b4aaa9757ac7": "Connect to an environment",
-  "6593959704f6dce4": "Command Center"
+  "6593959704f6dce4": "Command Center",
+  "886b4401b2ff77df": "This thread’s command center",
+  "683cff9f2b5c7ed2": "Could not load this command center",
+  "1d69cb6a7a7fd5a9": "No command center linked to this thread",
+  "01b3c15928b3322a": "Ask this thread to create a command center.",
+  "3d3f2312b9bffac9": "Command center is too large",
+  "70bfcfb5fa328cbe": "Loading command center…"
 }

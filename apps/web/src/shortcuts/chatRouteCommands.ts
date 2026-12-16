@@ -237,6 +237,26 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
         };
       },
       onKeyDown: (event) => {
+        if (
+          (event.metaKey || event.ctrlKey) &&
+          event.shiftKey &&
+          !event.altKey &&
+          event.code === "KeyY"
+        ) {
+          const ref = readRouteThreadRef();
+          if (!ref || !/^\[orc[,\]]/i.test(readThreadShell(ref)?.title ?? "")) return false;
+          event.preventDefault();
+          if (!event.repeat) {
+            const store = useRightPanelStore.getState();
+            if (
+              isRightPanelOpen(ref) &&
+              selectActiveRightPanel(store.byThreadKey, ref) === "command-center"
+            )
+              store.close(ref);
+            else store.open(ref, "command-center");
+          }
+          return true;
+        }
         if (event.key !== "Escape") return false;
         const selection = useThreadSelectionStore.getState();
         if (selection.selectedThreadKeys.size === 0) return false;

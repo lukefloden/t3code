@@ -339,6 +339,7 @@ function FileDocument(props: {
 export function HtmlRenderDocument(props: {
   readonly src: string;
   readonly srcDoc?: string;
+  readonly allowCommandCenterShortcut?: boolean;
   readonly title: string;
   readonly frameRef?: React.RefObject<HTMLIFrameElement | null>;
   readonly className?: string;
@@ -391,6 +392,8 @@ export function HtmlRenderDocument(props: {
     }
   }
   const shortcuts = [...shortcutsByKey.values()];
+  if (props.allowCommandCenterShortcut)
+    shortcuts.push({ key: "y", metaKey: mac, ctrlKey: !mac, shiftKey: true, altKey: false });
   const postShortcuts = () => {
     const frame = frameRef.current;
     const page = frame?.contentWindow;

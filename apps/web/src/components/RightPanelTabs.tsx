@@ -51,6 +51,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   Bot,
+  NetworkIcon,
   CircleDotIcon,
   Smartphone,
   ChevronDown,
@@ -188,6 +189,7 @@ export interface RightPanelTabsProps {
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
+  onAddCommandCenter?: (() => void) | undefined;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
@@ -667,6 +669,8 @@ function surfaceTitle(
   resolve: MessageResolver = m,
 ): string {
   switch (surface.kind) {
+    case "command-center":
+      return resolve(msg("Command Center"));
     case "diff":
       return resolve(msg("Diff"));
     case "files":
@@ -761,6 +765,8 @@ function SurfaceIcon({
   subagentsStatus?: "approval" | "user_input" | "running" | null | undefined;
 }) {
   switch (surface.kind) {
+    case "command-center":
+      return <NetworkIcon className="size-3 shrink-0" />;
     case "preview":
       return <PreviewFavicon capturedUrl={previewCapturedUrl} url={previewUrl} />;
     case "diff":
@@ -1375,6 +1381,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   };
 
   const addSurfaceActions = [
+    ...(props.onAddCommandCenter
+      ? [
+          {
+            label: msg("Command Center"),
+            icon: NetworkIcon,
+            shortcut: "G",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddCommandCenter,
+          },
+        ]
+      : []),
     {
       label: msg("Browser"),
       icon: Globe2,

@@ -4787,6 +4787,11 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddDevice={addDeviceSurfaceStable}
+          onAddCommandCenter={
+            activeThreadRef && /^\[orc[,\]]/i.test(activeThread?.title ?? "")
+              ? () => useRightPanelStore.getState().open(activeThreadRef, "command-center")
+              : undefined
+          }
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
           browserAvailable={canOperatePreview && browserAvailable}

@@ -314,6 +314,7 @@ export function resolveActiveReferenceCopyTarget(
           resolve,
         );
       }
+      case "command-center":
       case "pull-requests":
       case "subagents":
       case "device":
