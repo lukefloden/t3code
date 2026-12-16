@@ -75,6 +75,10 @@ export function isInsideKeybindingCapture(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("[data-keybinding-capture]") !== null;
 }
 
+export function notifyShortcut(command: KeybindingCommand | "command-center") {
+  window.dispatchEvent(new CustomEvent("t3code:shortcut", { detail: command }));
+}
+
 function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
   if (event.isComposing || event.keyCode === 229) return undefined;
   const { commands, options } = scope;
@@ -86,17 +90,21 @@ function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
       readContext: () => ({ ...readFocusContext(event), ...options.context?.() }),
     },
   );
-  return command === null ? undefined : commands[command];
+  if (command === null) return undefined;
+  const handler = commands[command];
+  return handler && { command, handler };
 }
 
 function runScope(scope: CommandScope, event: KeyboardEvent): boolean {
   const { options } = scope;
   if (options.when && !options.when(event)) return false;
   if (options.onKeyDown && options.onKeyDown(event) !== false) return true;
-  const handler = scopeCommandHandler(scope, event);
-  if (handler === undefined) return false;
+  const match = scopeCommandHandler(scope, event);
+  if (!match) return false;
   if (blockConfirmationShortcut(event)) return true;
-  return handler(event) !== false;
+  if (match.handler(event) === false) return false;
+  if (!event.repeat) notifyShortcut(match.command);
+  return true;
 }
 
 /**

@@ -21,7 +21,7 @@ import {
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { useCustomThemes } from "../../hooks/useCustomThemes";
-import { useButtonSoundsEnabled } from "../../hooks/useButtonSoundsEnabled";
+import { useButtonSoundsEnabled, useButtonSoundVolume } from "../../hooks/useButtonSoundsEnabled";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -109,6 +109,7 @@ export function AppearanceSettingsPanel() {
   const gt = useGT();
   const m = useMessages();
   const customThemes = useCustomThemes();
+  const [volume, setVolume] = useButtonSoundVolume();
   const [buttonSoundsEnabled, setButtonSoundsEnabled] = useButtonSoundsEnabled();
   const [isImportThemeOpen, setIsImportThemeOpen] = useState(false);
   const settings = useScopedSettings();
@@ -181,13 +182,50 @@ export function AppearanceSettingsPanel() {
         <SettingsRow
           {...searchableSetting("button-sounds")}
           devicePreference
-          description={gt`Play a soft tap when you press buttons. Saved on this device.`}
+          description={gt`Play sounds for buttons and keyboard shortcuts. Saved on this device.`}
           control={
-            <Switch
-              checked={buttonSoundsEnabled}
-              onCheckedChange={setButtonSoundsEnabled}
-              aria-label={gt`Button sounds`}
-            />
+            <div className="flex w-full items-center gap-3 sm:w-52">
+              {buttonSoundsEnabled && (
+                <>
+                  <output
+                    htmlFor="button-volume"
+                    className="min-w-12 rounded-md bg-muted px-2 py-1 text-center font-mono text-xs tabular-nums"
+                  >
+                    {volume}%
+                  </output>
+                  <input
+                    id="button-volume"
+                    aria-label={gt`Button sound volume`}
+                    className="settings-slider min-w-0 flex-1"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={volume}
+                    style={
+                      {
+                        "--settings-slider-progress": `${volume}%`,
+                        "--settings-slider-fill-offset": `${0.5 - volume / 100}rem`,
+                      } as CSSProperties
+                    }
+                    onChange={(event) => setVolume(event.currentTarget.valueAsNumber)}
+                    onPointerUp={() => window.dispatchEvent(new Event("t3code:preview-tap"))}
+                    onKeyUp={(event) => {
+                      if (
+                        event.key.startsWith("Arrow") ||
+                        ["Home", "End", "PageUp", "PageDown"].includes(event.key)
+                      )
+                        window.dispatchEvent(new Event("t3code:preview-tap"));
+                    }}
+                  />
+                </>
+              )}
+              <Switch
+                className="ms-auto"
+                checked={buttonSoundsEnabled}
+                onCheckedChange={setButtonSoundsEnabled}
+                aria-label={gt`Button sounds`}
+              />
+            </div>
           }
         />
         <SettingsRow

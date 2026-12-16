@@ -131,6 +131,7 @@ export function SidebarThreadHeader({
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
+          data-sound="create"
           label={gt`New thread`}
           tooltip={
             showNewThreadInProjectHint ? (

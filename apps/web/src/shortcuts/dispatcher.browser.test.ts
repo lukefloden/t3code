@@ -36,6 +36,22 @@ function press(key: string): KeyboardEvent {
 }
 
 describe("command dispatcher", () => {
+  it("announces only handled shortcuts and skips held-key repeats", () => {
+    using stack = new DisposableStack();
+    const heard = vi.fn();
+    window.addEventListener("t3code:shortcut", heard);
+    stack.defer(() => window.removeEventListener("t3code:shortcut", heard));
+    stack.defer(
+      registerCommands({ "chat.new": () => true, "chat.newLocal": () => false }, { keybindings }),
+    );
+
+    press("j");
+    press("k");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", repeat: true }));
+
+    expect(heard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: "chat.new" }));
+  });
+
   it("runs the newest scope's handler and nothing below it", () => {
     const global = vi.fn();
     const outer = vi.fn();

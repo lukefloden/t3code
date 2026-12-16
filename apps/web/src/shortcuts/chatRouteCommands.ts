@@ -41,7 +41,7 @@ import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../termina
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { useUiStateStore } from "../uiStateStore";
-import { type CommandHandler, registerCommands } from "./dispatcher";
+import { type CommandHandler, notifyShortcut, registerCommands } from "./dispatcher";
 
 const CHAT_ROUTE_ID = "/_chat";
 
@@ -254,6 +254,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
             )
               store.close(ref);
             else store.open(ref, "command-center");
+            notifyShortcut("command-center");
           }
           return true;
         }

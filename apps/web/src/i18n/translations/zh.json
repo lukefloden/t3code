@@ -21904,7 +21904,8 @@
   "01b3c15928b3322a": "Ask this thread to create a command center.",
   "3d3f2312b9bffac9": "Command center is too large",
   "70bfcfb5fa328cbe": "Loading command center…",
-  "fdb12288459953b2": "Play a soft tap when you press buttons. Saved on this device.",
+  "4bb31ba244eadeb5": "Play sounds for buttons and keyboard shortcuts. Saved on this device.",
+  "5b85bb1c2c58dd5b": "Button sound volume",
   "777650ccbb099a14": "Button sounds",
-  "da742c8d4d0c0056": "audio click tap mute sound effects"
+  "26ef927225698f16": "audio click tap mute sound effects volume shortcuts"
 }
