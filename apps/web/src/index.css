@@ -2471,6 +2471,30 @@ code {
   font-size: 0.875rem;
 }
 
+/* Use the space between the prose and the timeline gutters before scrolling. */
+.messages-timeline-row-frame:has(
+  [data-assistant-citation-source] > .chat-markdown > .chat-markdown-table-container
+) {
+  container-type: inline-size;
+  overflow-x: clip;
+
+  > .chat-content-lane {
+    overflow-x: visible;
+  }
+
+  [data-assistant-citation-source] > .chat-markdown > .chat-markdown-table-container {
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100cqi - 0.5rem);
+    justify-self: unsafe center;
+
+    & table {
+      width: max-content;
+      min-width: 100%;
+    }
+  }
+}
+
 /* Top-aligned so wrapped rows share a first line, and the outer columns sit
    flush with the surrounding prose. */
 .chat-markdown th,

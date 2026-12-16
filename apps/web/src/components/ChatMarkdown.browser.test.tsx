@@ -200,6 +200,42 @@ import {
   readAloudSourceAt,
 } from "../speech/readAloudHighlight";
 
+it("centers wide reply tables in the available chat pane and scrolls only the table", async () => {
+  const table = (count: number) =>
+    ["Heading", "---", "A column with several words of text"]
+      .map((cell) => "|" + (cell + "|").repeat(count))
+      .join("\n");
+  const reply = (width: number) => (
+    <div className="messages-timeline-row-frame" style={{ width }}>
+      <div className="chat-content-lane overflow-x-clip" style={{ maxWidth: 600 }}>
+        <div className="px-1" data-assistant-citation-source="reply">
+          <ChatMarkdown
+            cwd={undefined}
+            text={["Prose", table(2), table(4), table(9)].join("\n\n")}
+          />
+        </div>
+      </div>
+    </div>
+  );
+  await using screen = await render(reply(1100));
+  const prose = screen.container.querySelector("p")!;
+  const [small, medium, wide] = screen.container.querySelectorAll<HTMLElement>(
+    '[data-slot="scroll-area-viewport"]',
+  );
+  expect(small!.clientWidth).toBe(prose.clientWidth);
+  expect(medium!.clientWidth).toBeGreaterThan(prose.clientWidth);
+  expect(medium!.scrollWidth).toBe(medium!.clientWidth);
+  expect(wide!.clientWidth).toBe(1092);
+  expect(wide!.scrollWidth).toBeGreaterThan(wide!.clientWidth);
+  const center = (node: Element) => node.getBoundingClientRect().left + node.clientWidth / 2;
+  expect(center(wide!)).toBeCloseTo(center(prose), 0);
+  wide!.scrollLeft = 120;
+  expect(wide!.scrollLeft).toBe(120);
+  await screen.rerender(reply(410));
+  expect(wide!.clientWidth).toBe(prose.clientWidth);
+  expect(wide!.scrollWidth).toBeGreaterThan(wide!.clientWidth);
+});
+
 it("paints the block and the repeated word being read aloud, and clears them on stop", async () => {
   const markdown =
     "Status amber complete.\n\nStatus cedar complete.\n\n- The cat saw the **cat** nap.\n  - nested cat\n\nThen:\n\n1. The server starts.\n\n   The server stops.\n\n- Check the logs.\n  > Check the docs.\n\nSources:\n\n- See https://github.com/pingdotgg/t3code\n  - Nested child one\n  - More on GitHub\n- > Quoted alpha words.";
