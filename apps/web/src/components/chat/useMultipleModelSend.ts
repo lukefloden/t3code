@@ -235,6 +235,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
       releasedComposer = true;
       await starts;
       if (startedCount > 0) {
+        window.dispatchEvent(new Event("t3code:message-sent"));
         toastManager.add(
           stackedThreadToast({
             type: "success",

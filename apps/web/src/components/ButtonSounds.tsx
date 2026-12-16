@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import useSound from "use-sound";
 
+import messageSend from "../assets/sounds/message-send.wav";
 import buttonTap from "../assets/sounds/button-tap.wav";
 import buttonCreate from "../assets/sounds/button-create.wav";
 import buttonPanel from "../assets/sounds/button-panel.wav";
@@ -12,6 +13,7 @@ export function ButtonSounds() {
   const [enabled] = useButtonSoundsEnabled();
   const [volume] = useButtonSoundVolume();
   const options = { volume: volume / 100, interrupt: true, soundEnabled: enabled && volume > 0 };
+  const [send] = useSound(messageSend, options);
   const [tap] = useSound(buttonTap, options);
   const [create] = useSound(buttonCreate, options);
   const [panel] = useSound(buttonPanel, options);
@@ -28,6 +30,7 @@ export function ButtonSounds() {
     );
     if (!control || control.closest("[disabled], [aria-disabled=true], [data-disabled], [inert]"))
       return;
+    if (control.matches('[data-sound="send"]')) return;
     if (control.matches('[data-sound="create"]')) play(create);
     else if (control.matches("[aria-checked], [aria-pressed]"))
       play(toggle, control.matches("[aria-checked=true], [aria-pressed=true]") ? 0.84 : 1.1);
@@ -55,19 +58,23 @@ export function ButtonSounds() {
       play(panel);
     else play(tap);
   });
+  const sent = useEffectEvent(() => play(send));
   const preview = useEffectEvent(() => play(tap));
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to user button activations across the app and portalled menus
   useEffect(() => {
     const handleClick = (event: MouseEvent) => onClick(event);
     const handleShortcut = (event: Event) => onShortcut(event);
+    const handleSent = () => sent();
     const handlePreview = () => preview();
     document.addEventListener("click", handleClick, true);
     window.addEventListener("t3code:shortcut", handleShortcut);
+    window.addEventListener("t3code:message-sent", handleSent);
     window.addEventListener("t3code:preview-tap", handlePreview);
     return () => {
       document.removeEventListener("click", handleClick, true);
       window.removeEventListener("t3code:shortcut", handleShortcut);
+      window.removeEventListener("t3code:message-sent", handleSent);
       window.removeEventListener("t3code:preview-tap", handlePreview);
     };
   }, []);

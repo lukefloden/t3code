@@ -737,6 +737,7 @@ export function useComposerSend(input: ComposerSendInput) {
         sendInFlightRef.current = false;
       });
       const startedOk = started._tag === "Success" && started.value;
+      if (startedOk && hasSendableContent) window.dispatchEvent(new Event("t3code:message-sent"));
       if (started._tag === "Failure") {
         const error = squashAtomCommandFailure(started);
         setThreadError(
@@ -1390,6 +1391,7 @@ export function useComposerSend(input: ComposerSendInput) {
           onRespondToApprovalStable,
         ).catch(() => false);
         sendInFlightRef.current = false;
+        if (sent) window.dispatchEvent(new Event("t3code:message-sent"));
         if (
           sent &&
           !draftChangedSinceSend() &&
@@ -1720,6 +1722,7 @@ export function useComposerSend(input: ComposerSendInput) {
         failure = startResult;
       } else {
         turnStartSucceeded = true;
+        window.dispatchEvent(new Event("t3code:message-sent"));
         if (isSkillReloadCommand(trimmed)) {
           void refreshProviders({
             environmentId,
