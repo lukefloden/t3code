@@ -338,6 +338,7 @@ function FileDocument(props: {
 /** Keep the initial URL while mounted; re-signing must not reload the page. */
 export function HtmlRenderDocument(props: {
   readonly src: string;
+  readonly srcDoc?: string;
   readonly title: string;
   readonly frameRef?: React.RefObject<HTMLIFrameElement | null>;
   readonly className?: string;
@@ -504,6 +505,7 @@ export function HtmlRenderDocument(props: {
       <iframe
         ref={frameRef}
         src={src}
+        srcDoc={props.srcDoc}
         title={props.title}
         // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
         sandbox="allow-scripts allow-forms"

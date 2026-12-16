@@ -23179,5 +23179,17 @@
   "1b8cfc667adcf52e": "Reset open threads at your last message to default",
   "e49e4b1059a2797c": "scroll position anchor jump bottom end last message reply start reading",
   "f2e105ed82b1ed6f": "Loading skipped items…",
-  "6b499328e2821246": "Load skipped items"
+  "6b499328e2821246": "Load skipped items",
+  "76165ebe26a21204": "Refresh projects",
+  "5d79ff2aaaed0fec": "Command centers unavailable",
+  "a8885f97a8732dce": "Loading command centers…",
+  "600b32542add9358": "No command centers yet",
+  "356cbed4a52191ba": "Project command centers on this environment appear here.",
+  "b907b467c3067587": "Could not load this command center",
+  "7203217f1b860cbd": "Command center is too large",
+  "89c1d4eaef7786fe": "The environment could not return the complete page.",
+  "6ee613aab27da6f0": "Loading command center…",
+  "00c5a23e88492294": "Command Center",
+  "1d11b4aaa9757ac7": "Connect to an environment",
+  "6593959704f6dce4": "Command Center"
 }

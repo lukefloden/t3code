@@ -22264,5 +22264,17 @@
   "1b8cfc667adcf52e": "마지막 메시지에서 스레드 열기를 기본값으로 재설정",
   "e49e4b1059a2797c": "스크롤 위치 고정 이동 아래 끝 마지막 메시지 답변 시작 읽기",
   "f2e105ed82b1ed6f": "건너뛴 항목을 불러오는 중…",
-  "6b499328e2821246": "건너뛴 항목 불러오기"
+  "6b499328e2821246": "건너뛴 항목 불러오기",
+  "76165ebe26a21204": "Refresh projects",
+  "5d79ff2aaaed0fec": "Command centers unavailable",
+  "a8885f97a8732dce": "Loading command centers…",
+  "600b32542add9358": "No command centers yet",
+  "356cbed4a52191ba": "Project command centers on this environment appear here.",
+  "b907b467c3067587": "Could not load this command center",
+  "7203217f1b860cbd": "Command center is too large",
+  "89c1d4eaef7786fe": "The environment could not return the complete page.",
+  "6ee613aab27da6f0": "Loading command center…",
+  "00c5a23e88492294": "Command Center",
+  "1d11b4aaa9757ac7": "Connect to an environment",
+  "6593959704f6dce4": "Command Center"
 }
