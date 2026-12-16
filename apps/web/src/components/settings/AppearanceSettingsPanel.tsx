@@ -21,6 +21,7 @@ import {
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { useCustomThemes } from "../../hooks/useCustomThemes";
+import { useButtonSoundsEnabled } from "../../hooks/useButtonSoundsEnabled";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -108,6 +109,7 @@ export function AppearanceSettingsPanel() {
   const gt = useGT();
   const m = useMessages();
   const customThemes = useCustomThemes();
+  const [buttonSoundsEnabled, setButtonSoundsEnabled] = useButtonSoundsEnabled();
   const [isImportThemeOpen, setIsImportThemeOpen] = useState(false);
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -176,6 +178,18 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
+        <SettingsRow
+          {...searchableSetting("button-sounds")}
+          devicePreference
+          description={gt`Play a soft tap when you press buttons. Saved on this device.`}
+          control={
+            <Switch
+              checked={buttonSoundsEnabled}
+              onCheckedChange={setButtonSoundsEnabled}
+              aria-label={gt`Button sounds`}
+            />
+          }
+        />
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
           description={gt`Adjust the contrast of colors and borders across the interface.`}

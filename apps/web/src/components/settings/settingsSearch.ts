@@ -392,6 +392,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("colors borders interface")],
   },
   {
+    id: "button-sounds",
+    title: msg("Button sounds"),
+    to: "/settings/appearance",
+    searchTerms: [msg("audio click tap mute sound effects")],
+  },
+  {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
     title: msg("Glass opacity"),
