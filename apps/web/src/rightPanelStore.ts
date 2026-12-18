@@ -1817,6 +1817,10 @@ export function selectThreadRightPanelState(
   return byThreadKey[scopedThreadKey(ref)] ?? EMPTY_THREAD_STATE;
 }
 
+export function canOpenCommandCenter(ref: ScopedThreadRef, title: string | undefined): boolean {
+  return ref.threadId.startsWith("mcp:") || /^\[orc[,\]]/i.test(title ?? "");
+}
+
 export function isRightPanelOpen(ref: ScopedThreadRef | null): boolean {
   return selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref).isOpen;
 }

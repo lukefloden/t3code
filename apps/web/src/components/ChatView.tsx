@@ -215,6 +215,7 @@ import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider"
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { PopoverCreateHandle } from "./ui/popover";
 import {
+  canOpenCommandCenter,
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
@@ -4793,7 +4794,7 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddDevice={addDeviceSurfaceStable}
           onAddCommandCenter={
-            activeThreadRef && /^\[orc[,\]]/i.test(activeThread?.title ?? "")
+            activeThreadRef && canOpenCommandCenter(activeThreadRef, activeThread?.title)
               ? () => useRightPanelStore.getState().open(activeThreadRef, "command-center")
               : undefined
           }

@@ -1,3 +1,6 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import type { AnyRouter } from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -62,6 +65,39 @@ function selectThread(threadKey: string) {
 }
 
 describe("chat route commands", () => {
+  it("toggles Command Center for a launched worker without an orchestrator title", () => {
+    const ref = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("mcp:launch:worker"));
+    const { router } = routerAt([
+      ...CHAT,
+      {
+        routeId: "/_chat/$environmentId/$threadId",
+        pathname: `/${ref.environmentId}/${ref.threadId}`,
+        params: ref,
+      },
+    ]);
+    using stack = new DisposableStack();
+    stack.defer(installChatRouteCommands(router));
+    stack.defer(() => useRightPanelStore.getState().removeThread(ref));
+    const toggle = () =>
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Y",
+          code: "KeyY",
+          metaKey: true,
+          shiftKey: true,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+    toggle();
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, ref)).toBe(
+      "command-center",
+    );
+    expect(isRightPanelOpen(ref)).toBe(true);
+    toggle();
+    expect(isRightPanelOpen(ref)).toBe(false);
+  });
+
   it("stays out of the way off the chat route and under modal pages", () => {
     const { router, navigate } = routerAt([{ routeId: "__root__", pathname: "/pair" }]);
     using stack = new DisposableStack();

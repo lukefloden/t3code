@@ -26,7 +26,12 @@ import {
   pickableProjectGroups,
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
-import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
+import {
+  canOpenCommandCenter,
+  isRightPanelOpen,
+  selectActiveRightPanel,
+  useRightPanelStore,
+} from "../rightPanelStore";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import {
   buildSidebarProjectSnapshots,
@@ -244,7 +249,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
           event.code === "KeyY"
         ) {
           const ref = readRouteThreadRef();
-          if (!ref || !/^\[orc[,\]]/i.test(readThreadShell(ref)?.title ?? "")) return false;
+          if (!ref || !canOpenCommandCenter(ref, readThreadShell(ref)?.title)) return false;
           event.preventDefault();
           if (!event.repeat) {
             const store = useRightPanelStore.getState();
