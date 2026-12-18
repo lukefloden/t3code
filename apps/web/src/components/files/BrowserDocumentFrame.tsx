@@ -1,4 +1,6 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
+import { parseThreadLinkHref, threadLinkCandidates } from "@t3tools/shared/threadLinks";
 import {
   type KeybindingCommand,
   type KeybindingShortcut,
@@ -38,6 +40,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { configuredHostedAppUrl } from "~/hostedPairing";
+import { openLinkedThreadRead, resolveThreadOpenRoute } from "~/lib/sideChatPane";
+import { readThreadShell } from "~/state/entities";
+import { useConnectedEnvironmentIds } from "~/state/environments";
+import { useLinkedEnvironments } from "~/state/peerLinks";
+import { readPreparedConnection } from "~/state/session";
+import { buildThreadRouteParams } from "~/threadRoutes";
+import { readBoundedDocument } from "./readBoundedDocument";
 import { isElectron } from "~/env";
 import { FileSurfaceLoading } from "./fileSurfaceChrome";
 import type { PdfViewState } from "./PdfViewer";
@@ -336,6 +346,17 @@ function FileDocument(props: {
   );
 }
 
+const THREAD_LINK_SCRIPT = `<script>
+document.addEventListener("click", event => {
+  if (!event.isTrusted || event.defaultPrevented) return;
+  const anchor = event.composedPath().find(node => node.matches?.("a[href]"));
+  const href = anchor?.getAttribute("href")?.trim();
+  if (!href?.startsWith("t3-thread://")) return;
+  event.preventDefault();
+  parent.postMessage({threadHref: href}, "*");
+}, true);
+</script>`;
+
 /** Keep the initial URL while mounted; re-signing must not reload the page. */
 export function HtmlRenderDocument(props: {
   readonly src: string;
@@ -360,6 +381,24 @@ export function HtmlRenderDocument(props: {
     () =>
       `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
   );
+  const [markup, setMarkup] = useState<string | null>();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the server's HTML bridge only forwards HTTP links from the opaque frame
+  useEffect(() => {
+    if (props.srcDoc !== undefined) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void readBoundedDocument(src, signal, 26 * 1024 * 1024)
+      .then((bytes) => {
+        if (signal.aborted) return;
+        const html = new TextDecoder().decode(bytes);
+        setMarkup(html.includes("t3-thread://") ? html : null);
+      })
+      .catch(() => {
+        if (!signal.aborted) setMarkup(null);
+      });
+    return () => controller.abort();
+  }, [src, props.srcDoc]);
+  const html = props.srcDoc ?? markup;
   const [loaded, setLoaded] = useState(false);
   const [expandedImage, setExpandedImage] = useState<ExpandedImagePreview | null>(null);
   const postTheme = () => {
@@ -427,6 +466,45 @@ export function HtmlRenderDocument(props: {
   const openChangeRequestLink = useOpenChangeRequestLink(props.threadRef);
   const openIssueLink = useOpenIssueLink(props.threadRef);
   const openLink = useOpenLink(props.threadRef);
+  const navigate = useNavigate();
+  const connected = useConnectedEnvironmentIds();
+  const linked = useLinkedEnvironments(props.threadRef?.environmentId ?? null);
+  const openThread = useEffectEvent((href: string, view: Window) => {
+    const source = props.threadRef?.environmentId;
+    const link = parseThreadLinkHref(href, [
+      window.location.origin,
+      configuredHostedAppUrl(),
+      ...(source ? [readPreparedConnection(source)?.httpBaseUrl ?? ""] : []),
+    ]);
+    const environmentId = source ?? link?.environmentId;
+    if (!link || !environmentId) return false;
+    const candidates = threadLinkCandidates(link, environmentId);
+    const ref =
+      candidates.find((candidate) => readThreadShell(candidate) !== null) ?? candidates[0]!;
+    const label = linked.get(ref.environmentId);
+    props.onUnhandledEscape?.();
+    if (
+      source &&
+      ref.environmentId !== source &&
+      !connected.includes(ref.environmentId) &&
+      label !== undefined
+    ) {
+      openLinkedThreadRead({
+        panelRef: props.threadRef ?? null,
+        target: { ...ref, viaEnvironmentId: source, label, title: null },
+        intent: "primary",
+        navigate,
+      });
+    } else {
+      void navigate({
+        to: "/$environmentId/$threadId",
+        params: buildThreadRouteParams(
+          resolveThreadOpenRoute(ref, readThreadShell(ref), view !== window),
+        ),
+      });
+    }
+    return true;
+  });
   const open = useEffectEvent((url: string, modifiers: { metaKey: boolean; ctrlKey: boolean }) => {
     if (modifiers.metaKey || modifiers.ctrlKey) {
       void readLocalApi()
@@ -475,9 +553,14 @@ export function HtmlRenderDocument(props: {
     }
     const view = frame.ownerDocument.defaultView ?? window;
     if (view.navigator.userActivation?.isActive === false) return;
+    const threadHref: unknown = event.data?.threadHref;
+    if (typeof threadHref === "string" && threadHref.startsWith("t3-thread://")) {
+      openThread(threadHref, view);
+      return;
+    }
     const linkRequest = readHtmlRenderLinkRequest(event.data);
     if (linkRequest !== undefined) {
-      open(linkRequest.url, linkRequest);
+      if (!openThread(linkRequest.url, view)) open(linkRequest.url, linkRequest);
       frame.contentWindow?.postMessage(htmlRenderResult(linkRequest.id), "*");
       return;
     }
@@ -511,8 +594,8 @@ export function HtmlRenderDocument(props: {
     <>
       <iframe
         ref={frameRef}
-        src={src}
-        srcDoc={props.srcDoc}
+        src={html === null ? src : undefined}
+        srcDoc={html == null ? undefined : html + THREAD_LINK_SCRIPT}
         title={props.title}
         // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
         sandbox="allow-scripts allow-forms"

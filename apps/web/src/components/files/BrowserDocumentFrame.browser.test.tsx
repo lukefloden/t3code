@@ -107,6 +107,48 @@ describe("HtmlRenderDocument", () => {
     expect(onContentHeight).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["t3-thread://v1/mcp:child", "local"],
+    ["t3-thread://v2/remote/mcp:child", "remote"],
+    ["https://app.t3.codes/threads/remote/mcp%3Achild", "remote"],
+  ])("opens %s inside T3 from a sandboxed output", async (href, environmentId) => {
+    const html = injectHtmlRenderBootstrap(
+      `<!doctype html><a href="${href}"><span>Open thread</span></a>`,
+    );
+    const src = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    using _url = { [Symbol.dispose]: () => URL.revokeObjectURL(src) };
+    const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("thread"));
+    await using screen = await render(
+      <HtmlRenderDocument src={src} title="Thread links" threadRef={threadRef} />,
+    );
+    const navigate = vi.spyOn(screen.router!, "navigate");
+    await page.frameLocator(screen.getByTitle("Thread links")).getByText("Open thread").click();
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/$environmentId/$threadId",
+        params: { environmentId, threadId: "mcp:child" },
+      }),
+    );
+  });
+
+  it("opens a thread from an SVG link in Command Center", async () => {
+    const srcDoc = injectHtmlRenderBootstrap(
+      '<svg><a href="t3-thread://v1/mcp:child"><text y="20">Thread</text></a></svg>',
+    );
+    const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("thread"));
+    await using screen = await render(
+      <HtmlRenderDocument src="about:blank" srcDoc={srcDoc} title="Graph" threadRef={threadRef} />,
+    );
+    const navigate = vi.spyOn(screen.router!, "navigate");
+    await page.frameLocator(screen.getByTitle("Graph")).getByText("Thread").click();
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith({
+        to: "/$environmentId/$threadId",
+        params: { environmentId: "local", threadId: "mcp:child" },
+      }),
+    );
+  });
+
   it("opens a clicked issue link beside the thread, as chat Markdown does", async () => {
     const issueUrl = "https://github.com/pingdotgg/t3code/issues/41939";
     const html = injectHtmlRenderBootstrap(
