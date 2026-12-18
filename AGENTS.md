@@ -1,5 +1,11 @@
 # T3 Code
 
+## Luke's theme and frontend requests
+
+Luke uses this checkout for both. For visual tweaks to his running app, check the active theme first. Prefer its palette or custom CSS when that solves the request. Preserve Aero Horizon for light mode and Aero Aurora Dark for dark mode. Never use a single-theme command that replaces the pairing.
+
+Edit frontend source for explicit source requests, behavior changes, or fixes the theme cannot express. For live desktop edits, follow [Custom frontends](docs/user/custom-frontends.md) and reuse this checkout's Vite server when available. Handle routine tooling issues independently and involve Luke only when his action is needed.
+
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
 You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
