@@ -17,6 +17,7 @@ import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { HtmlRenderDialog } from "./HtmlRenderDialog";
+import { useChatCanvas } from "./ChatCanvasContext";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -42,7 +43,9 @@ export function HtmlRenderFrame(props: {
   readonly onFullscreenChange?: (fullscreen: boolean) => void;
 }) {
   const gt = useGT();
+  const canvas = useChatCanvas();
   const { attachmentId, title } = props.htmlRender;
+  const [contentWidth, setContentWidth] = useState(0);
   const [width, setWidth] = useState(HTML_RENDER_COLUMN_WIDTH);
   const observeBox = (box: HTMLDivElement) => {
     setWidth(box.clientWidth);
@@ -55,6 +58,26 @@ export function HtmlRenderFrame(props: {
     measuredContentHeights.get(attachmentId),
   );
   const height = htmlRenderFrameHeight(props.htmlRender, width, contentHeight);
+  const layout = canvas?.layout;
+  const frameWidth = layout
+    ? Math.max(
+        0,
+        Math.min(
+          Math.max(layout.htmlPreview.width - 8, contentWidth),
+          layout.htmlPreviewBounds.width - 8,
+        ),
+      )
+    : undefined;
+  const frameLeft =
+    layout && frameWidth !== undefined
+      ? Math.max(
+          layout.htmlPreviewBounds.left + 4,
+          Math.min(
+            layout.chat.left + (layout.chat.width - frameWidth) / 2,
+            layout.htmlPreviewBounds.left + layout.htmlPreviewBounds.width - 4 - frameWidth,
+          ),
+        )
+      : undefined;
   const fileName = htmlRenderFileName(title);
   const resource = {
     _tag: "attachment" as const,
@@ -85,7 +108,16 @@ export function HtmlRenderFrame(props: {
   }, [expanded, onFullscreenChange]);
 
   return (
-    <div ref={observeBox} className="group/html-render relative" style={{ height }}>
+    <div
+      ref={observeBox}
+      className="group/html-render relative"
+      style={{
+        height,
+        width: frameWidth,
+        marginInlineStart:
+          layout && frameLeft !== undefined ? frameLeft - layout.htmlPreview.left - 4 : undefined,
+      }}
+    >
       {src !== null ? (
         <>
           <HtmlRenderDocument
@@ -94,6 +126,11 @@ export function HtmlRenderFrame(props: {
             threadRef={props.threadRef}
             className="block size-full"
             containScroll
+            onContentWidth={(contentWidth) => {
+              if (contentWidth > Math.ceil(width)) {
+                setContentWidth((previous) => Math.max(previous, contentWidth));
+              }
+            }}
             onContentHeight={(height) => {
               rememberContentHeight(attachmentId, height);
               setContentHeight(height);

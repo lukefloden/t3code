@@ -318,6 +318,17 @@ export function readHtmlRenderContentHeight(data: unknown): number | undefined {
   return typeof height === "number" && Number.isFinite(height) && height > 0 ? height : undefined;
 }
 
+export function readHtmlRenderContentWidth(data: unknown): number | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { jsonrpc, method, params } = data as Record<string, unknown>;
+  if (jsonrpc !== "2.0" || method !== SIZE_CHANGED_METHOD) return undefined;
+  const width =
+    typeof params === "object" && params !== null
+      ? (params as { width?: unknown }).width
+      : undefined;
+  return typeof width === "number" && Number.isFinite(width) && width > 0 ? width : undefined;
+}
+
 export function readHtmlRenderLinkRequest(data: unknown):
   | {
       readonly id: string | number;

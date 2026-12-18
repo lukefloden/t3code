@@ -203,5 +203,9 @@ export function resolveChatCanvasLayout({
           width: htmlPreviewWidth,
         }
       : { left: chat.left, width: chat.width };
-  return { chat, htmlPreview, frame, overlapsChat, overlapsDetailsCard };
+  const htmlPreviewBounds =
+    overlapsChat || laneEnd - laneStart <= chat.width
+      ? { left: chat.left, width: chat.width }
+      : { left: laneStart, width: laneEnd - laneStart };
+  return { chat, htmlPreview, htmlPreviewBounds, frame, overlapsChat, overlapsDetailsCard };
 }
