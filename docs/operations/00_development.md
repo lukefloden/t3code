@@ -36,6 +36,14 @@ src auth login --web && src auth setup-git
 
 With `origin` on the mirror, use `src` instead of `gh`. PRs into `main` still merge on GitHub, and numbers can differ between forges—use the GitHub number in text that reaches GitHub.
 
+## Updating an existing desktop app
+
+For Luke’s installations, deploy only through [Custom frontends](../user/custom-frontends.md). Keep the official desktop app and backend unchanged. A request to update the app covers only the custom frontend.
+
+Check which frontend the target machine loads. Reuse its Vite server or configured build folder. For a folder, copy assets before publishing `index.html`, then reload the frontend without quitting T3. Verify the change in the target client.
+
+If a feature depends on a server response, generated document script, or desktop API, check what the official release already provides. If the frontend cannot implement it alone, report the limitation. Never replace the app or backend to work around it.
+
 ## Running dev servers
 
 - `vp run dev` (server + web), `vp run dev:desktop` (Electron), `vp run dev:server`, `vp run dev:web`. See [apps/mobile/README.md](../../apps/mobile/README.md) for mobile.

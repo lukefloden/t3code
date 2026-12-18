@@ -21,6 +21,13 @@ Test with meaningful project and thread data. Read
 [references/sqlite-fixtures.md](references/sqlite-fixtures.md) only when
 inspecting or seeding SQLite. Stop the test server before direct fixture writes.
 
+## Update a running installation
+
+For Luke’s running app on any machine, use only the configured custom frontend.
+Keep the official desktop app and backend intact. Follow
+[Updating an existing desktop app](../../../docs/operations/00_development.md#updating-an-existing-desktop-app)
+and verify the result in the target client.
+
 ## Drive agent turns for free
 
 Do not spend a paid model to see a turn render. `vp run dev` registers the
@@ -53,9 +60,11 @@ Exercise the affected flow and capture the state that proves it works. Actually
 look at the rendered result and think as a user using the feature—check layout,
 visual hierarchy, alignment, and end-to-end flow—and iterate on anything that
 feels awkward or unfinished until you are satisfied before handing back. Keep
-the server, state, and panel available while the user inspects or iterates.
-An assistant turn ending is not teardown. Stop only processes you started,
-using retained terminal sessions or captured PIDs.
+captures and isolated test data available. Retain a dev server while the user
+needs that preview or has requested live edits; at handoff, name the command,
+give its URL, and explain why it remains running. Otherwise stop task-owned
+processes through their retained sessions or captured PIDs and confirm they
+exited. Finishing a chat turn alone is not a reason to stop an active preview.
 
 When sharing is requested, start with `vp run dev --share` and give the user
 a fresh complete pairing URL that you have not consumed. Keep other credentials

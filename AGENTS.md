@@ -6,6 +6,8 @@ Luke uses this checkout for both. For visual tweaks to his running app, check th
 
 Edit frontend source for explicit source requests, behavior changes, or fixes the theme cannot express. For live desktop edits, follow [Custom frontends](docs/user/custom-frontends.md) and reuse this checkout's Vite server when available. Handle routine tooling issues independently and involve Luke only when his action is needed.
 
+**Custom frontend only on every machine.** Keep Luke's official signed T3 desktop app and backend intact. Never build or install a custom desktop app or backend for Luke, patch the app bundle, or restart the app to deploy a frontend change. If a feature needs backend or desktop support, explain the limitation and leave the installation alone. Follow [Updating an existing desktop app](docs/operations/00_development.md#updating-an-existing-desktop-app).
+
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
 You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
