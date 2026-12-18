@@ -82,7 +82,8 @@ interface RightPanelFileProps {
   readonly onPendingChange: (relativePath: string, pending: boolean) => void;
 }
 
-export function RightPanelSurfaceContent(props: {
+interface RightPanelSurfaceContentProps {
+  readonly commandCenterOpen: boolean;
   readonly surface: RightPanelSurface | null;
   readonly activeSurfaceId: string | null;
   readonly threadRef: ScopedThreadRef;
@@ -111,17 +112,35 @@ export function RightPanelSurfaceContent(props: {
   readonly onOpenInMainView?:
     | ((surface: Extract<RightPanelSurface, { kind: "thread" | "linked-thread" }>) => void)
     | undefined;
-}) {
+}
+
+export function RightPanelSurfaceContent(props: RightPanelSurfaceContentProps) {
+  const active = props.surface?.kind === "command-center";
+  return (
+    <>
+      {props.commandCenterOpen && (
+        <div
+          key={scopedThreadKey(props.threadRef)}
+          inert={!active}
+          className={active ? "size-full min-h-0" : "invisible absolute inset-0"}
+        >
+          <Suspense fallback={null}>
+            <CommandCenterPanel threadRef={props.threadRef} />
+          </Suspense>
+        </div>
+      )}
+      <ActiveSurface {...props} />
+    </>
+  );
+}
+
+function ActiveSurface(props: RightPanelSurfaceContentProps) {
   const { surface, threadRef, visible, onCloseSurface } = props;
   const gt = useGT();
   if (surface === null) return null;
   switch (surface.kind) {
     case "command-center":
-      return (
-        <Suspense fallback={null}>
-          <CommandCenterPanel threadRef={threadRef} />
-        </Suspense>
-      );
+      return null;
     case "preview":
       return (
         <Suspense fallback={null}>
