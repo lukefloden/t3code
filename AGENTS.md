@@ -8,6 +8,12 @@ Edit frontend source for explicit source requests, behavior changes, or fixes th
 
 **Custom frontend only on every machine.** Keep Luke's official signed T3 desktop app and backend intact. Never build or install a custom desktop app or backend for Luke, patch the app bundle, or restart the app to deploy a frontend change. If a feature needs backend or desktop support, explain the limitation and leave the installation alone. Follow [Updating an existing desktop app](docs/operations/00_development.md#updating-an-existing-desktop-app).
 
+**Keep checks small on Luke's Macs.** He works on them while you do. The repo-wide type check peaks above 5 GB and the full set of changed-file browser tests above 4 GB, so for his fork this replaces `vp run check:changed` before a push:
+
+1. Compare with the last pushed commit of the branch, not with `main`.
+2. Run `vp run check <changed files>`, then `vp test run <test files beside them>`. Run one at a time, never side by side, and do not repeat a pass that already covers the same code.
+3. Leave out the repo-wide check and say so in the reply. Run it only when Luke agrees to the time, with `--concurrency 1`.
+
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
 You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
