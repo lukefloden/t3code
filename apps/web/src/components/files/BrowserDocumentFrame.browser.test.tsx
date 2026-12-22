@@ -5,7 +5,7 @@ import {
   readFilePreviewScroll,
 } from "@t3tools/shared/htmlRender";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
@@ -14,7 +14,10 @@ import "~/index.css";
 import { OwnerWindowContext } from "~/lib/ownerWindow";
 import { render } from "../../../test/render";
 
+import { rightPanelWidthStorageKey } from "~/rightPanelLayout";
+import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "~/rightPanelStore";
 import { HtmlRenderDialog } from "../chat/HtmlRenderDialog";
+import { CommandCenterDocument } from "../command-center/CommandCenterPanel";
 import { BrowserDocumentFrame, HtmlRenderDocument } from "./BrowserDocumentFrame";
 
 const links = vi.hoisted(() => ({
@@ -147,6 +150,44 @@ describe("HtmlRenderDocument", () => {
         params: { environmentId: "local", threadId: "mcp:child" },
       }),
     );
+  });
+
+  it("carries Command Center's width and diagram position to the opened thread", async () => {
+    await page.viewport(1280, 800);
+    const from = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("orchestrator"));
+    const to = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("mcp:child"));
+    const [fromWidth, toWidth] = [from, to].map((ref) =>
+      rightPanelWidthStorageKey(scopedThreadKey(ref)),
+    ) as [string, string];
+    using stack = new DisposableStack();
+    stack.defer(() => useRightPanelStore.getState().removeThread(to));
+    stack.defer(() => [fromWidth, toWidth].forEach((key) => localStorage.removeItem(key)));
+    localStorage.setItem(fromWidth, "812");
+    localStorage.setItem(toWidth, "400");
+    const board = `<!doctype html><title>Board</title><body><a href="t3-thread://v1/mcp:child">Thread</a><p></p><script>
+      const start = window.commandCenterView;
+      document.querySelector("p").textContent = start ? "At " + start.x : "At start";
+      parent.postMessage({ commandCenterView: start ?? { board: "Board", x: 730, y: 20, scale: 1.5, scrollY: 0 } }, "*");
+    </script></body>`;
+
+    {
+      await using screen = await render(
+        <CommandCenterDocument contents={board} threadRef={from} />,
+      );
+      const navigate = vi.spyOn(screen.router!, "navigate");
+      const frame = page.frameLocator(screen.getByTitle("Command Center"));
+      await frame.getByText("At start").click();
+      await frame.getByText("Thread").click();
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+    }
+
+    expect(localStorage.getItem(toWidth)).toBe("812");
+    expect(isRightPanelOpen(to)).toBe(true);
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, to)).toBe(
+      "command-center",
+    );
+    await using screen = await render(<CommandCenterDocument contents={board} threadRef={to} />);
+    await page.frameLocator(screen.getByTitle("Command Center")).getByText("At 730").click();
   });
 
   it("opens a clicked issue link beside the thread, as chat Markdown does", async () => {

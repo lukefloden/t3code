@@ -362,6 +362,10 @@ export function HtmlRenderDocument(props: {
   readonly src: string;
   readonly srcDoc?: string;
   readonly allowCommandCenterShortcut?: boolean;
+  /** JSON posted to the page once it loads and whenever it changes. */
+  readonly hostMessage?: string;
+  readonly onPageMessage?: (data: unknown) => void;
+  readonly onOpenThread?: (threadRef: ScopedThreadRef) => void;
   readonly title: string;
   readonly frameRef?: React.RefObject<HTMLIFrameElement | null>;
   readonly className?: string;
@@ -406,6 +410,13 @@ export function HtmlRenderDocument(props: {
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts the current theme to the sandboxed iframe's window
   useEffect(postTheme, [theme]);
+  const { hostMessage } = props;
+  const postHostMessage = () => {
+    if (hostMessage === undefined) return;
+    frameRef.current?.contentWindow?.postMessage(JSON.parse(hostMessage), "*");
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts the caller's message to the sandboxed iframe's window
+  useEffect(postHostMessage, [hostMessage]);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const environmentKeybindings = useAtomValue(
     serverEnvironment.configValueAtom(props.threadRef?.environmentId ?? null),
@@ -496,11 +507,11 @@ export function HtmlRenderDocument(props: {
         navigate,
       });
     } else {
+      const target = resolveThreadOpenRoute(ref, readThreadShell(ref), view !== window);
+      props.onOpenThread?.(target);
       void navigate({
         to: "/$environmentId/$threadId",
-        params: buildThreadRouteParams(
-          resolveThreadOpenRoute(ref, readThreadShell(ref), view !== window),
-        ),
+        params: buildThreadRouteParams(target),
       });
     }
     return true;
@@ -537,6 +548,7 @@ export function HtmlRenderDocument(props: {
   // focus by script, so this blocks opens on load, though not a page that waits for the
   // reader's next input.
   const onFrameMessage = useEffectEvent((frame: HTMLIFrameElement, event: MessageEvent) => {
+    props.onPageMessage?.(event.data);
     const width = readHtmlRenderContentWidth(event.data);
     if (width !== undefined) props.onContentWidth?.(width);
     const height = readHtmlRenderContentHeight(event.data);
@@ -615,6 +627,7 @@ export function HtmlRenderDocument(props: {
           // Covers a theme change that landed while the page was loading.
           postTheme();
           postShortcuts();
+          postHostMessage();
         }}
         // Match the blank document's scheme to avoid dark-mode white flashes, then follow the app after load.
         className={cn("border-0 scheme-light", props.className)}

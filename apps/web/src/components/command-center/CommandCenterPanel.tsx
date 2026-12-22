@@ -18,12 +18,48 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { waitForQuerySettled } from "~/state/waitForQuerySettled";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { projectEnvironment } from "~/state/projects";
+import { useRightPanelSheetLayout } from "~/hooks/useRightPanelSheetLayout";
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
 import { Button } from "../ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
+import { commandCenterThreadsAtom } from "./commandCenterThreads";
+import {
+  carryCommandCenter,
+  rememberCommandCenterView,
+  withCommandCenterView,
+} from "./commandCenterView";
 
 const EMPTY_QUERY = Atom.make(AsyncResult.initial<ProjectReadFileResult, never>());
 const COMMAND_CENTERS = "/Users/bb/.local/state/project-command-center";
+
+export function CommandCenterDocument(props: {
+  readonly contents: string;
+  readonly threadRef: ScopedThreadRef;
+}) {
+  const gt = useGT();
+  const { contents, threadRef } = props;
+  const sheet = useRightPanelSheetLayout();
+  const [srcDoc] = useState(() =>
+    injectHtmlRenderBootstrap(withCommandCenterView(contents, threadRef)),
+  );
+  const [threadsAtom] = useState(() => commandCenterThreadsAtom(threadRef.environmentId, contents));
+  const threadStatuses = useAtomValue(threadsAtom);
+  return (
+    <HtmlRenderDocument
+      src="about:blank"
+      threadRef={threadRef}
+      allowCommandCenterShortcut
+      hostMessage={threadStatuses}
+      onPageMessage={(data) => rememberCommandCenterView(threadRef, data)}
+      onOpenThread={(target) => {
+        if (!sheet) carryCommandCenter(threadRef, target);
+      }}
+      srcDoc={srcDoc}
+      title={gt`Command Center`}
+      className="min-h-0 w-full flex-1 border-0"
+    />
+  );
+}
 
 export function CommandCenterPanel({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const gt = useGT();
@@ -143,15 +179,7 @@ export function CommandCenterPanel({ threadRef }: { readonly threadRef: ScopedTh
           </EmptyHeader>
         </Empty>
       ) : file ? (
-        <HtmlRenderDocument
-          key={file.contents}
-          src="about:blank"
-          threadRef={threadRef}
-          allowCommandCenterShortcut
-          srcDoc={injectHtmlRenderBootstrap(file.contents)}
-          title={gt`Command Center`}
-          className="min-h-0 w-full flex-1 border-0"
-        />
+        <CommandCenterDocument key={file.contents} contents={file.contents} threadRef={threadRef} />
       ) : (
         <Empty>
           <EmptyHeader>
