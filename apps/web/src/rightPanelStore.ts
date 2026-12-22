@@ -1818,7 +1818,7 @@ export function selectThreadRightPanelState(
 }
 
 export function canOpenCommandCenter(ref: ScopedThreadRef, title: string | undefined): boolean {
-  return ref.threadId.startsWith("mcp:") || /^\[orc[,\]]/i.test(title ?? "");
+  return ref.threadId.startsWith("mcp:") || /^\[(orc|oncall|synapse)[,\]]/i.test(title ?? "");
 }
 
 export function isRightPanelOpen(ref: ScopedThreadRef | null): boolean {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { useClosedViewStore } from "./closedViewStore";
 import {
+  canOpenCommandCenter,
   hostRightPanel,
   isPreviewFileSurface,
   migratePersistedRightPanelState,
@@ -991,5 +992,11 @@ describe("rightPanelStore", () => {
       "diff",
       "file:src/next.ts",
     ]);
+  });
+
+  it("offers Command Center to on-call threads that a person started", () => {
+    expect(canOpenCommandCenter(refA, "[oncall] On-call triage")).toBe(true);
+    expect(canOpenCommandCenter(refA, "[synapse] ALERT Slow API (p1797924364374029)")).toBe(true);
+    expect(canOpenCommandCenter(refA, "Fix the sidebar")).toBe(false);
   });
 });
